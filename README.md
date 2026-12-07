@@ -112,3 +112,9 @@ psql "$DB_URL" -f tests/sql/gestao_super_admin.sql
 - Configurar o webhook no Asaas apontando para `/api/webhooks/asaas` com o token.
 - Google OAuth: adicionar o domínio em *Redirect URLs* do Supabase.
 - Com o provedor Email ligado, qualquer pessoa pode criar conta por e-mail pela API. Essa conta vira um **cliente** comum, igual ao login Google. Mantenha "Confirm email" ativado.
+
+## Publicação (teste)
+
+- Hospedagem: Vercel (plano Hobby), deploy automático a cada push na `main`.
+- Banco: Supabase (plano Free).
+- Cron da Vercel roda 1x por dia (limite do plano Hobby).
