@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* TaperPass: preto, branco, azul e vermelho (cores tiradas do emblema) */
+@layer base {
+  :root {
+    --brand-ink: 0 0% 7%;          /* #121212 */
+    --brand-blue: 213 86% 31%;     /* #0B4A94 */
+    --brand-red: 354 74% 42%;      /* #BC1C2C */
+
+    --background: 0 0% 100%;
+    --foreground: var(--brand-ink);
+    --card: 0 0% 100%;
+    --card-foreground: var(--brand-ink);
+    --popover: 0 0% 100%;
+    --popover-foreground: var(--brand-ink);
+    --primary: var(--brand-ink);
+    --primary-foreground: 0 0% 100%;
+    --secondary: var(--brand-blue);
+    --secondary-foreground: 0 0% 100%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 40%;
+    --accent: 213 70% 95%;
+    --accent-foreground: var(--brand-blue);
+    --destructive: var(--brand-red);
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 88%;
+    --input: 0 0% 88%;
+    --ring: var(--brand-blue);
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: var(--brand-ink);
+    --foreground: 0 0% 98%;
+    --card: 0 0% 10%;
+    --card-foreground: 0 0% 98%;
+    --popover: 0 0% 10%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: var(--brand-ink);
+    --secondary: 213 80% 45%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 0 0% 65%;
+    --accent: 213 50% 18%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 354 70% 52%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 20%;
+    --input: 0 0% 20%;
+    --ring: 213 80% 55%;
+  }
+
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground antialiased; }
+}
+
+@layer utilities {
+  /* Faixa do poste de barbeiro (vermelho / branco / azul / branco) */
+  .bg-barber-pole {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      hsl(var(--brand-red)) 0 8px, #fff 8px 16px,
+      hsl(var(--brand-blue)) 16px 24px, #fff 24px 32px
+    );
+    background-size: 45.25px 45.25px; /* 32px * √2: listras contínuas no loop */
+  }
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+}
