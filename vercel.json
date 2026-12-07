@@ -1,4 +1,3 @@
 {
-  "crons": [{ "path": "/api/cron/payments", "schedule": "0 9 * * *" }],
-  "headers": [{ "source": "/setup-(.*)", "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }] }]
+  "crons": [{ "path": "/api/cron/payments", "schedule": "0 9 * * *" }]
 }
