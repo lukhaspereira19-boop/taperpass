@@ -1,3 +1,4 @@
+import { LogOut } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Emblem, PoleStripe } from "@/components/brand/logo";
@@ -31,6 +32,11 @@ export default async function PainelHome({ searchParams }: { searchParams: { nov
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
           <Emblem size={36} className="rounded-full bg-white" />
           <span className="font-condensed text-lg font-bold uppercase tracking-wider">Painel TaperPass</span>
+          <form action="/auth/signout" method="post" className="ml-auto">
+            <button className="flex items-center gap-2 rounded-md border border-white/30 px-3 py-1.5 text-sm font-medium text-white hover:bg-white/10">
+              <LogOut className="h-4 w-4" aria-hidden /> Sair
+            </button>
+          </form>
         </div>
         <PoleStripe />
       </header>
