@@ -11,14 +11,12 @@ export function SettingsForm({ shop }: { shop: PanelShop }) {
   return (
     <ActionForm action={saveSettings} className="space-y-6">
       <input type="hidden" name="shopId" value={shop.id} />
-      <Panel title="Página pública">
+      <Panel title="Dados da barbearia">
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Nome" name="name" defaultValue={shop.name} required />
           <Field label="Telefone / WhatsApp" name="phone" defaultValue={shop.phone ?? ""} />
           <Field label="Endereço" name="address" defaultValue={shop.address ?? ""} className="sm:col-span-2" />
           <Field label="Descrição" name="description" defaultValue={shop.description ?? ""} className="sm:col-span-2" />
-          <Field label="URL do logo" name="logo_url" type="url" defaultValue={shop.logo_url ?? ""} />
-          <Field label="URL da capa" name="cover_url" type="url" defaultValue={shop.cover_url ?? ""} />
         </div>
       </Panel>
       <Panel title="Regras da agenda">

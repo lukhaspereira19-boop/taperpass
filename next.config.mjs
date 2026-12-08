@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: { serverActions: { bodySizeLimit: "4mb" } }, // upload do emblema/capa
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "*.supabase.co" },
