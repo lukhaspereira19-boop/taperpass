@@ -19,7 +19,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
           <Emblem size={36} className="rounded-full bg-white" />
           <Link href="/admin" className="font-condensed text-lg font-bold uppercase tracking-wider">TaperPass · Super Admin</Link>
-          <span className="ml-auto text-xs text-white/70">{me.username ?? user.email}</span>
+          <Link href="/admin/testes" className="ml-auto text-xs underline">Usuários de teste</Link>
+          <span className="text-xs text-white/70">{me.username ?? user.email}</span>
           <form action="/auth/signout" method="post"><button className="text-xs underline">Sair</button></form>
         </div>
         <PoleStripe />

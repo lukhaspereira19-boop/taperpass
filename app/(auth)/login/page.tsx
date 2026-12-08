@@ -10,7 +10,7 @@ export default function LoginPage({ searchParams }: { searchParams: { next?: str
       <div className="mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center gap-6 p-6">
         <Emblem size={220} priority />
         <p className="font-condensed text-sm font-bold uppercase tracking-[0.2em] text-muted-foreground">
-          Agendamento <span className="text-brand-red">★</span> Assinatura
+          Gestão <span className="text-brand-red">★</span> Assinaturas
         </p>
         {searchParams.error && (
           <p className="w-full rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
