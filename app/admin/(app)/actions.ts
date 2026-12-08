@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import type { ActionState } from "@/components/dashboard/action-form";
-import { applyMonthlyFeeToAsaas, applyShopFeeToAsaas, cancelPlatformBillingForUnlockedShops } from "@/lib/payments/service";
+import { applyMonthlyFeeToAsaas, applyShopFeeToAsaas, cancelPlatformBillingForExemptShops } from "@/lib/payments/service";
 import { createClient } from "@/lib/supabase/server";
 
 const MODES = ["auto", "avulso", "clube", "cortesia"] as const;
@@ -33,9 +33,10 @@ export async function setShopPlan(_: ActionState, fd: FormData): Promise<ActionS
   const { error } = await createClient().rpc("admin_set_shop_plan", { p_barbershop_id: id, p_mode: mode });
   if (error) return { error: error.message.includes("forbidden") ? "Sem permissão." : "Não foi possível mudar o plano." };
   let extra = "";
-  if (mode === "clube" || mode === "cortesia" || mode === "auto") {
-    try { await cancelPlatformBillingForUnlockedShops(); } catch (e) { extra = asaasWarn(e); }
-  }
+  try {
+    if (mode === "cortesia") await cancelPlatformBillingForExemptShops();
+    else if (await applyMonthlyFeeToAsaas(id)) extra = " Valor da mensalidade atualizado no Asaas.";
+  } catch (e) { extra = asaasWarn(e); }
   return done(id, "Plano atualizado." + extra);
 }
 

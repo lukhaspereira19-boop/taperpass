@@ -30,7 +30,7 @@ Ninguém consegue se promover: as colunas `is_platform_admin`, `username` e `mus
 - **Plano manual:**
   - *Automático*: segue a regra.
   - *Avulso forçado*: paga a mensalidade e o clube fica travado.
-  - *Clube manual*: libera o clube agora, sem mensalidade.
+  - *Clube manual*: libera o clube agora (R$ 29,90 por barbeiro, mínimo R$ 89,90, + %).
   - *Cortesia*: sem mensalidade e sem bloqueio por atraso.
 - **Taxa manual** do clube, que substitui a tabela por faixa. Vazio volta para a tabela. O split já é atualizado no Asaas.
 - **Desconto na mensalidade** de 0 a 90%. O valor também é atualizado no Asaas, inclusive nas cobranças em aberto.
@@ -43,7 +43,7 @@ Ninguém consegue se promover: as colunas `is_platform_admin`, `username` e `mus
 **Definições das métricas:**
 - **Ativo:** cliente com atendimento concluído ou pago nos últimos 60 dias. **Inativo:** já foi cliente, mas não está ativo.
 - **Faturamento:** atendimentos concluídos ou pagos (exceto os cobertos pela assinatura) + mensalidades do clube recebidas.
-- **Ganho TaperPass:** mensalidades avulsas recebidas + % sobre as mensalidades do clube.
+- **Ganho TaperPass:** mensalidades por barbeiro recebidas + % sobre as mensalidades do clube.
 
 ## Rodar local
 
@@ -82,10 +82,18 @@ Com o Supabase local, as chaves aparecem no `npx supabase status`.
 
 ## Regras de cobrança (implementadas)
 
-- **Avulso:** 30 dias grátis a partir do cadastro e depois R$ 199,90/mês (assinatura Asaas da barbearia com a TaperPass, 100% TaperPass).
-  - 3 dias de atraso: aviso no painel.
-  - 7 dias: a barbearia para de receber agendamentos online.
-- **Clube:** destrava sozinho com 50 clientes ativos (cliente com atendimento concluído ou pago nos últimos 60 dias) e não volta a travar. Daí em diante a mensalidade de R$ 199,90 é cancelada e só vale a % sobre as assinaturas, via split:
+Mensalidade TaperPass **por barbeiro ativo** (barbeiro com "ativo" marcado no painel; sem nenhum, conta como 1). 30 dias grátis a partir do cadastro; depois assinatura Asaas da barbearia com a TaperPass (100% TaperPass).
+
+- **Só agendamento e gestão** (clube ainda não liberado):
+
+  | Barbeiros ativos | Mensalidade |
+  |---|---|
+  | 1 | R$ 89,90 |
+  | 2 | R$ 139,90 |
+  | 3 | R$ 199,90 |
+  | acima de 3 | R$ 199,90 + R$ 42,90 por barbeiro adicional |
+
+- **Clube liberado** (destrava sozinho com 50 clientes ativos, ou seja, com atendimento concluído ou pago nos últimos 60 dias, e não volta a travar): R$ 29,90 por barbeiro, com mínimo de R$ 89,90/mês, **mais** a % sobre as assinaturas do clube, via split:
 
   | Clientes ativos | Taxa |
   |---|---|
@@ -95,6 +103,9 @@ Com o Supabase local, as chaves aparecem no `npx supabase status`.
   | acima de 150 | 2,5% |
 
 - Serviço avulso e sinal não pagam %.
+- Atraso da mensalidade: 3 dias, aviso no painel; 7 dias, a barbearia para de receber agendamentos online.
+- Só o plano **Cortesia** fica sem mensalidade. O desconto do Super Admin (até 90%) vale sobre o valor calculado.
+- Quando o número de barbeiros ativos muda (ou o clube é liberado), o valor novo vai para o Asaas na hora (painel) e o cron confere a cada rodada (`syncPlatformFees`), inclusive cobranças em aberto.
 
 ## Testes
 
@@ -104,6 +115,7 @@ npm test                                  # motor de disponibilidade
 npm run build
 psql "$DB_URL" -f tests/sql/super_admin_e_cobranca.sql   # base de teste (cria dados)
 psql "$DB_URL" -f tests/sql/gestao_super_admin.sql
+psql "$DB_URL" -f tests/sql/cobranca_por_barbeiro.sql   # mensalidade por barbeiro (base limpa)
 ```
 
 ## Antes de ir para produção

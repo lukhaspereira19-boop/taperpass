@@ -49,8 +49,8 @@ export default async function AdminHome({ searchParams }: { searchParams: Search
         <Stat label="Mensalidades ativas (por mês)" value={brl(t.mrr_monthly_cents)} />
       </div>
       <p className="text-xs text-muted-foreground">
-        Ganho TaperPass = mensalidades avulsas {brl(t.monthly_fees_cents)} + taxa do clube {brl(t.club_fees_cents)}.
-        {" "}Em teste: {t.in_trial} · Pagando mensalidade: {t.paying_monthly} · Clube liberado: {t.club_unlocked} ·
+        Ganho TaperPass = mensalidades por barbeiro {brl(t.monthly_fees_cents)} + taxa do clube {brl(t.club_fees_cents)}.
+        {" "}Em teste: {t.in_trial} · Pagando mensalidade: {t.paying_monthly} · Clube liberado: {t.club_unlocked} · Barbeiros ativos: {t.active_barbers} ·
         {" "}<span className="text-amber-700">Em atraso: {t.warning}</span> · <span className="text-brand-red">Bloqueadas: {t.blocked}</span>
       </p>
 
@@ -94,7 +94,8 @@ export default async function AdminHome({ searchParams }: { searchParams: Search
                         {!s.is_active && <span className="text-xs font-bold text-brand-red">DESATIVADA</span>}
                       </td>
                       <td className="p-2">
-                        {s.club_unlocked ? "Clube" : s.plan_mode === "cortesia" ? "Cortesia" : trial ? "Teste grátis" : `Avulso ${brl(s.monthly_fee_cents)}`}
+                        {s.plan_mode === "cortesia" ? "Cortesia" : `${s.club_unlocked ? "Clube" : "Gestão"} ${brl(s.monthly_fee_cents)}`}
+                        <span className="block text-xs text-muted-foreground">{s.active_barbers} barbeiro(s) ativo(s){trial && " · teste grátis"}</span>
                         {s.plan_mode !== "auto" && <span className="block text-xs text-brand-blue dark:text-white">{PLAN_LABEL[s.plan_mode]}</span>}
                         {Number(s.monthly_discount_percent) > 0 && s.billing_state !== "exempt" && <span className="block text-xs text-emerald-700">−{pct(s.monthly_discount_percent)} na mensalidade</span>}
                       </td>

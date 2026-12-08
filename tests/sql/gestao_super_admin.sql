@@ -24,7 +24,7 @@ set role authenticated; select set_config('request.jwt.claims','{"sub":"00000000
 \echo '--- visão geral (30 dias)'
 select jsonb_pretty(admin_overview(30)->'totals');
 select s->>'slug' slug, s->>'plan_mode' plano, s->>'active_customers' ativos, s->>'inactive_customers' inativos, s->>'revenue_cents' fat, s->>'fee_percent' taxa, s->>'monthly_fee_cents' mensal from jsonb_array_elements(admin_overview(30)->'shops') s;
-\echo '--- desconto 25% => 14993'
+\echo '--- desconto 25% (1 barbeiro, R$ 89,90) => 6743'
 select admin_set_monthly_discount(:'shop_id', 25) mensal_com_desconto;
 \echo '--- desconto 100% recusado'
 select admin_set_monthly_discount(:'shop_id', 100);

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { cancelPlatformBillingForUnlockedShops, handleAsaasEvent, voidExpiredHoldCharges, type AsaasEvent } from "@/lib/payments/service";
+import { cancelPlatformBillingForExemptShops, handleAsaasEvent, syncPlatformFees, voidExpiredHoldCharges, type AsaasEvent } from "@/lib/payments/service";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +10,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   const voided = await voidExpiredHoldCharges();
-  const platformCancelled = await cancelPlatformBillingForUnlockedShops();
+  const platformCancelled = await cancelPlatformBillingForExemptShops();
+  const platformSynced = await syncPlatformFees();   // barbeiros ativos / clube mudaram o valor
 
   // Reprocessa webhooks que falharam (mais antigos que 1 min, até 20 por rodada)
   const db = createAdminClient();
@@ -27,5 +28,5 @@ export async function GET(req: NextRequest) {
       await db.from("asaas_webhook_events").update({ error: String(err) }).eq("id", e.id);
     }
   }
-  return NextResponse.json({ voided, platformCancelled, retried, pending: (failed?.length ?? 0) - retried });
+  return NextResponse.json({ voided, platformCancelled, platformSynced, retried, pending: (failed?.length ?? 0) - retried });
 }

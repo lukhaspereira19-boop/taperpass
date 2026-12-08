@@ -13,6 +13,9 @@ export const dynamic = "force-dynamic";
 type FeeInfo = {
   active_customers: number; fee_percent: number; fee_on_single_payments: boolean; online_payments_enabled: boolean;
   platform_monthly_fee_cents: number; platform_monthly_fee_full_cents: number; monthly_discount_percent: number;
+  active_barbers: number; fee_model: "gestao" | "clube";
+  pricing: { fee_1_barber_cents: number; fee_2_barbers_cents: number; fee_3_barbers_cents: number; fee_extra_barber_cents: number;
+    club_fee_per_barber_cents: number; club_fee_min_cents: number; club_unlock_threshold: number; trial_days: number };
   plan_mode: "auto" | "avulso" | "clube" | "cortesia"; fee_is_manual: boolean; trial_ends_at: string; platform_access: boolean;
   platform_billing_state: "ok" | "warning" | "blocked" | "exempt";
   platform_billing_status: "none" | "pending" | "active" | "overdue" | "cancelled"; platform_paid_until: string | null;
@@ -37,6 +40,22 @@ export default async function RecebimentosPage({ params }: { params: { shopId: s
   const billingOn = ["pending", "active", "overdue"].includes(f.platform_billing_status);
   const { data: openFee } = await supabase.from("payments").select("id").eq("barbershop_id", shop.id)
     .eq("kind", "saas_fee").in("status", ["pending", "overdue"]).order("due_date").limit(1).maybeSingle();
+  const barbersLabel = f.active_barbers <= 1 ? "1 barbeiro ativo" : `${f.active_barbers} barbeiros ativos`;
+  const pr = f.pricing;
+  const nb = Math.max(f.active_barbers, 1);
+  const priceTable = unlocked
+    ? [
+        { label: "Por barbeiro", value: brl(pr.club_fee_per_barber_cents), current: false },
+        { label: "Mínimo/mês", value: brl(pr.club_fee_min_cents), current: nb * pr.club_fee_per_barber_cents <= pr.club_fee_min_cents },
+        { label: `Seus ${nb} barbeiro(s)`, value: brl(f.platform_monthly_fee_full_cents), current: true },
+        { label: "Taxa do clube", value: pct(f.fee_percent), current: false },
+      ]
+    : [
+        { label: "1 barbeiro", value: brl(pr.fee_1_barber_cents), current: nb === 1 },
+        { label: "2 barbeiros", value: brl(pr.fee_2_barbers_cents), current: nb === 2 },
+        { label: "3 barbeiros", value: brl(pr.fee_3_barbers_cents), current: nb === 3 },
+        { label: "Cada extra", value: `+${brl(pr.fee_extra_barber_cents)}`, current: nb > 3 },
+      ];
   const startsToday = toZonedDate(new Date(f.trial_ends_at), shop.timezone) <= toZonedDate(new Date(), shop.timezone);
 
   const KIND: Record<string, string> = { deposit: "Sinal", appointment: "Serviço", subscription: "Assinatura", saas_fee: "Mensalidade TaperPass" };
@@ -58,18 +77,32 @@ export default async function RecebimentosPage({ params }: { params: { shopId: s
       )}
 
       <Panel title="Plano TaperPass" className="border-brand-ink dark:border-white">
-        {f.plan_mode === "cortesia" && !unlocked ? (
+        {f.plan_mode === "cortesia" ? (
           <p className="text-sm"><span className="rounded-full bg-brand-blue px-2 py-0.5 text-xs font-bold uppercase text-white">Cortesia</span>
             {" "}Sua barbearia está isenta da mensalidade TaperPass.</p>
-        ) : unlocked ? (
-          <p className="text-sm"><span className="rounded-full bg-brand-blue px-2 py-0.5 text-xs font-bold uppercase text-white">Clube liberado</span>
-            {" "}Sem mensalidade: você paga só a taxa por faixa sobre as assinaturas do clube.</p>
         ) : (
           <>
             <p className="text-sm">
-              Uso avulso: <strong>{brl(f.platform_monthly_fee_cents)}/mês</strong>
-              {Number(f.monthly_discount_percent) > 0 && <> <s className="text-muted-foreground">{brl(f.platform_monthly_fee_full_cents)}</s> ({Number(f.monthly_discount_percent).toLocaleString("pt-BR")}% de desconto)</>}, com 30 dias grátis.
-              Ao chegar em 50 clientes ativos o clube é liberado e a mensalidade deixa de existir.
+              {unlocked
+                ? <><span className="rounded-full bg-brand-blue px-2 py-0.5 text-xs font-bold uppercase text-white">Clube liberado</span>{" "}</>
+                : "Agendamento e gestão: "}
+              <strong>{brl(f.platform_monthly_fee_cents)}/mês</strong> para {barbersLabel}
+              {Number(f.monthly_discount_percent) > 0 && <> <s className="text-muted-foreground">{brl(f.platform_monthly_fee_full_cents)}</s> ({Number(f.monthly_discount_percent).toLocaleString("pt-BR")}% de desconto)</>}
+              {unlocked ? ", mais a taxa por faixa sobre as assinaturas do clube." : `, com ${f.pricing.trial_days} dias grátis.`}
+            </p>
+            <div className="grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
+              {priceTable.map((t) => (
+                <div key={t.label} className={cn("rounded-lg border-2 p-2", t.current && "border-brand-blue bg-accent text-accent-foreground")}>
+                  <p className="text-xs uppercase tracking-wider text-muted-foreground">{t.label}</p>
+                  <p className={cn("font-bold", t.current && "text-brand-blue")}>{t.value}</p>
+                </div>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Conta só barbeiro ativo. {unlocked
+                ? `Com o clube liberado vale ${brl(f.pricing.club_fee_per_barber_cents)} por barbeiro, com mínimo de ${brl(f.pricing.club_fee_min_cents)}/mês.`
+                : `Ao chegar em ${f.pricing.club_unlock_threshold} clientes ativos o clube é liberado e a mensalidade cai para ${brl(f.pricing.club_fee_per_barber_cents)} por barbeiro (mínimo ${brl(f.pricing.club_fee_min_cents)}), mais a taxa sobre as assinaturas.`}
+              {" "}Se você ativar ou desativar um barbeiro, o valor das próximas cobranças é ajustado.
             </p>
             {trialDaysLeft > 0 && <p className="text-sm text-brand-blue">Teste grátis: faltam {trialDaysLeft} dia(s) (até {fmtDate(f.trial_ends_at)}).</p>}
             {billingOn ? (

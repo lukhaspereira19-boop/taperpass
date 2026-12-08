@@ -78,7 +78,7 @@ export default async function AdminShopPage({ params, searchParams }: { params: 
       </div>
       <p className="text-xs text-muted-foreground">
         Faturamento = serviços {brl(m.services_cents)} + mensalidades do clube {brl(m.club_cents)}.
-        {" "}Ganho = mensalidade avulsa {brl(m.monthly_fee_paid_cents)} + taxa do clube {brl(m.club_fee_paid_cents)}.
+        {" "}Ganho = mensalidade {brl(m.monthly_fee_paid_cents)} + taxa do clube {brl(m.club_fee_paid_cents)}.
       </p>
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -115,7 +115,13 @@ export default async function AdminShopPage({ params, searchParams }: { params: 
           <p className="text-sm">
             Mensalidade: <strong>{brl(b.monthly_fee_cents)}</strong>
             {b.monthly_discount_percent > 0 && <> <s className="text-muted-foreground">{brl(b.monthly_fee_full_cents)}</s></>}
-            {b.state === "exempt" && <span className="text-muted-foreground"> · hoje sem cobrança (clube ou cortesia)</span>}
+            {b.state === "exempt" && <span className="text-muted-foreground"> · hoje sem cobrança (cortesia)</span>}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {b.active_barbers} barbeiro(s) ativo(s) ·{" "}
+            {b.fee_model === "clube"
+              ? "clube liberado: R$ 29,90 por barbeiro (mínimo R$ 89,90) + taxa do clube"
+              : "só gestão: 1 = R$ 89,90 · 2 = R$ 139,90 · 3 = R$ 199,90 · +R$ 42,90 por barbeiro acima de 3"}
           </p>
           <ActionForm action={setMonthlyDiscount}>
             <input type="hidden" name="shopId" value={shop.id} />

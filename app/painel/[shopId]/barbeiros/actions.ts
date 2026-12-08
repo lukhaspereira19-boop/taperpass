@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import type { ActionState } from "@/components/dashboard/action-form";
 import { dbError } from "@/lib/panel";
+import { applyMonthlyFeeToAsaas } from "@/lib/payments/service";
 import { createClient } from "@/lib/supabase/server";
 
 export async function saveBarber(_: ActionState, fd: FormData): Promise<ActionState> {
@@ -19,7 +20,10 @@ export async function saveBarber(_: ActionState, fd: FormData): Promise<ActionSt
     ? await supabase.from("barbers").update({ ...values, is_active: fd.get("is_active") === "on" }).eq("id", id).eq("barbershop_id", shopId)
     : await supabase.from("barbers").insert({ ...values, barbershop_id: shopId });
   if (error) return { error: dbError(error) };
+  // Mensalidade é por barbeiro ativo: ajusta o valor no Asaas (se falhar, o cron tenta de novo)
+  await applyMonthlyFeeToAsaas(shopId).catch((e) => console.error("sync platform fee", shopId, e));
   revalidatePath(`/painel/${shopId}/barbeiros`);
+  revalidatePath(`/painel/${shopId}/recebimentos`);
   return { ok: true, message: id ? "Barbeiro atualizado." : "Barbeiro adicionado. Agora defina os horários." };
 }
 

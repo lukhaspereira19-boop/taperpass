@@ -163,8 +163,10 @@ async function upsertSubscriptionPayment(p: AsaasPayment, fee: number | null): P
 }
 
 /**
- * Mensalidade TaperPass do uso avulso (R$ 199,90, sem split: fica toda na conta master).
- * Deixa de existir quando o clube é liberado (ver cancelPlatformBillingForUnlockedShops).
+ * Mensalidade TaperPass por barbeiro ativo (sem split: fica toda na conta master).
+ * Só gestão: 1 = R$ 89,90 · 2 = R$ 139,90 · 3 = R$ 199,90 · +R$ 42,90 por barbeiro acima de 3.
+ * Clube liberado: R$ 29,90 por barbeiro (mínimo R$ 89,90) + % do clube. Só a Cortesia não paga.
+ * O valor é calculado no banco (private.platform_fee_cents) e atualizado no Asaas por syncPlatformFees.
  * 1ª cobrança no fim do teste grátis (ou hoje, se já acabou). Retorna o pagamento se vencer hoje.
  */
 export async function activatePlatformBilling(shopId: string, payer: { name: string; email: string; cpfCnpj: string }) {
@@ -176,7 +178,6 @@ export async function activatePlatformBilling(shopId: string, payer: { name: str
   ]);
   const settings = info as { platform_monthly_fee_cents: number; platform_billing_state: string } | null; // já com desconto
   if (!shop || !acc || !settings) throw new PaymentError("Barbearia não encontrada.");
-  if (shop.subscriptions_unlocked_at) throw new PaymentError("Com o clube liberado não há mensalidade: vale só a % das assinaturas.");
   if (settings.platform_billing_state === "exempt") throw new PaymentError("Sua barbearia está isenta da mensalidade.");
   if (acc.platform_subscription_id && acc.platform_billing_status !== "cancelled") {
     throw new PaymentError("A mensalidade já está ativa.");
@@ -253,7 +254,8 @@ export async function handleAsaasEvent(evt: AsaasEvent) {
         .eq("asaas_subscription_id", p.subscription!).maybeSingle();
       if (!cs) {                                       // mensalidade TaperPass: sem split
         await upsertSubscriptionPayment(p, null);
-        await cancelPlatformBillingForUnlockedShops();  // clube liberado? não cobra mais
+        await cancelPlatformBillingForExemptShops();  // virou Cortesia? não cobra mais
+        await syncPlatformFees();                     // barbeiros/clube mudaram? ajusta o valor (também desta cobrança)
         return;
       }
       // Taxa recalculada pela faixa atual: ajusta esta cobrança e o modelo das próximas
@@ -295,8 +297,8 @@ export async function handleAsaasEvent(evt: AsaasEvent) {
   }
 }
 
-/** Clube liberado = fim da mensalidade: cancela a assinatura e apaga cobranças em aberto. */
-export async function cancelPlatformBillingForUnlockedShops() {
+/** Plano Cortesia = sem mensalidade: cancela a assinatura e apaga cobranças em aberto. */
+export async function cancelPlatformBillingForExemptShops() {
   const db = createAdminClient();
   const { data } = await db.rpc("platform_subscriptions_to_cancel");
   let n = 0;
@@ -358,17 +360,37 @@ export async function applyShopFeeToAsaas(shopId: string) {
   return n;
 }
 
-/** Super Admin mudou o desconto: atualiza o valor da mensalidade no Asaas (inclui cobranças em aberto). */
+/**
+ * Valor da mensalidade mudou (barbeiros ativos, clube liberado, plano ou desconto):
+ * atualiza a assinatura no Asaas, inclusive cobranças em aberto. Não faz nada se o valor já está certo.
+ */
 export async function applyMonthlyFeeToAsaas(shopId: string) {
   const db = createAdminClient();
   const [{ data: acc }, { data: info }] = await Promise.all([
-    db.from("barbershop_billing_accounts").select("platform_subscription_id, platform_billing_status").eq("barbershop_id", shopId).single(),
+    db.from("barbershop_billing_accounts").select("platform_subscription_id, platform_billing_status, platform_fee_synced_cents").eq("barbershop_id", shopId).single(),
     db.rpc("shop_fee_info", { p_barbershop_id: shopId }),
   ]);
   if (!acc?.platform_subscription_id || !["pending", "active", "overdue"].includes(acc.platform_billing_status)) return false;
-  const amount = (info as { platform_monthly_fee_cents: number }).platform_monthly_fee_cents;
+  const f = info as { platform_monthly_fee_cents: number; platform_billing_state: string };
+  if (f.platform_billing_state === "exempt") return false; // Cortesia: a assinatura é cancelada à parte
+  const amount = f.platform_monthly_fee_cents;
+  if (acc.platform_fee_synced_cents === amount) return false;
   await updateSubscriptionValue(acc.platform_subscription_id, reais(amount));
   await db.from("payments").update({ amount_cents: amount })
     .eq("barbershop_id", shopId).eq("kind", "saas_fee").in("status", ["pending", "overdue"]);
+  const { error } = await db.rpc("mark_platform_fee_synced", { p_barbershop_id: shopId, p_cents: amount });
+  if (error) throw error;
   return true;
+}
+
+/** Cron/webhook: leva ao Asaas o valor novo de toda mensalidade que mudou. */
+export async function syncPlatformFees() {
+  const { data, error } = await createAdminClient().rpc("platform_fees_to_sync");
+  if (error) throw error;
+  let n = 0;
+  for (const row of (data ?? []) as { barbershop_id: string }[]) {
+    try { if (await applyMonthlyFeeToAsaas(row.barbershop_id)) n++; }
+    catch (e) { console.error("sync platform fee", row.barbershop_id, e); }
+  }
+  return n;
 }
