@@ -9,16 +9,10 @@ const ROLE_LABEL = { owner: "Dono", manager: "Gerente", barber: "Barbeiro" } as 
 export default async function ShopPanelLayout({ params, children }: { params: { shopId: string }; children: React.ReactNode }) {
   const { supabase, shop, role, user } = await requireMember(params.shopId);
   const { data: state } = await supabase.rpc("platform_billing_state", { p_barbershop_id: shop.id });
-  const { data: billing } = role === "owner"
-    ? await supabase.from("barbershop_billing_accounts").select("platform_billing_status").eq("barbershop_id", shop.id).maybeSingle()
-    : { data: null };
   const { data: me } = await supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle();
-  const trialDays = Math.ceil((new Date(shop.trial_ends_at).getTime() - Date.now()) / 86_400_000);
-  const billingOn = ["pending", "active"].includes(billing?.platform_billing_status ?? "");
-  const banner = state === "exempt" ? null
-    : state === "blocked" ? { tone: "red", text: "Agenda online pausada: mensalidade TaperPass com 7+ dias de atraso. Regularize para voltar a receber agendamentos." }
-    : state === "warning" ? { tone: "red", text: "Mensalidade TaperPass em atraso. Com 7 dias de atraso a agenda online é pausada." }
-    : role === "owner" && !billingOn && trialDays <= 7 ? { tone: "blue", text: `Seu teste grátis termina em ${trialDays} dia(s). Ative a mensalidade para não pausar a agenda.` }
+  // Só o dono vê aviso, e só quando a agenda online já está pausada (nada de valores ou débitos no painel)
+  const banner = role === "owner" && state === "blocked"
+    ? { tone: "red", text: "A agenda online está pausada. Veja em Pagamentos online como reativar." }
     : null;
 
   const base = `/painel/${shop.id}`;
@@ -30,13 +24,18 @@ export default async function ShopPanelLayout({ params, children }: { params: { 
       { href: `${base}/bloqueios`, label: "Bloqueios", icon: "blocks" },
       { href: `${base}/google-agenda`, label: "Google Agenda", icon: "google" },
     ] },
+    { title: "Gestão", items: [
+      { href: `${base}/desempenho`, label: admin ? "Painel de dados" : "Meu desempenho", icon: "chart" },
+    ] },
     { title: "Cadastros", items: [
       ...(admin ? [{ href: `${base}/servicos`, label: "Serviços", icon: "services" }] : []),
       { href: `${base}/barbeiros`, label: admin ? "Barbeiros" : "Meus horários", icon: admin ? "barbers" : "hours" },
       ...(admin ? [{ href: `${base}/clube`, label: "Clube de assinaturas", icon: "club" }] : []),
     ] },
-    ...(role === "owner" ? [{ title: "Financeiro", items: [{ href: `${base}/recebimentos`, label: "Recebimentos", icon: "money" }] }] : []),
-    ...(admin ? [{ title: "Barbearia", items: [{ href: `${base}/configuracoes`, label: "Configurações", icon: "settings" }] }] : []),
+    ...(admin ? [{ title: "Barbearia", items: [
+      { href: `${base}/configuracoes`, label: "Configurações", icon: "settings" },
+      ...(role === "owner" ? [{ href: `${base}/recebimentos`, label: "Pagamentos online", icon: "money" }] : []),
+    ] }] : []),
   ];
 
   const logo = shop.logo_url

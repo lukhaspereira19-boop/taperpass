@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, CalendarSync, Scissors, Settings } from "lucide-react";
+import { BarChart3, CalendarDays, CalendarSync, Scissors, Settings } from "lucide-react";
 import { ActiveMeter, Sparkline } from "@/components/dashboard/active-meter";
 import { PageTitle, Panel, Stat } from "@/components/dashboard/section";
 import { Button } from "@/components/ui/button";
@@ -18,8 +18,6 @@ export default async function PanelHome({ params }: { params: { shopId: string }
   const { data, error } = await supabase.rpc("shop_dashboard", { p_barbershop_id: shop.id });
   if (error) throw error;
   const d = data as Dashboard;
-  const { data: fee } = await supabase.rpc("shop_fee_info", { p_barbershop_id: shop.id });
-  const f = fee as { fee_percent: number; online_payments_enabled: boolean } | null;
 
   let nextQ = supabase.from("appointments")
     .select("id, starts_at, status, services(name), barbers(display_name), profiles(full_name)")
@@ -32,6 +30,7 @@ export default async function PanelHome({ params }: { params: { shopId: string }
   const base = `/painel/${shop.id}`;
   const shortcuts = [
     { href: `${base}/agenda`, label: "Agenda", icon: CalendarDays },
+    { href: `${base}/desempenho`, label: isAdmin(role) ? "Painel de dados" : "Meu desempenho", icon: BarChart3 },
     ...(isAdmin(role) ? [{ href: `${base}/servicos`, label: "Serviços", icon: Scissors }] : []),
     { href: `${base}/google-agenda`, label: "Google Agenda", icon: CalendarSync },
     ...(isAdmin(role) ? [{ href: `${base}/configuracoes`, label: "Configurações", icon: Settings }] : []),
@@ -48,9 +47,6 @@ export default async function PanelHome({ params }: { params: { shopId: string }
         {isAdmin(role) && <Stat label="Faturado no mês (avulso)" value={brl(d.month_revenue_cents)} />}
         <Stat label="Clientes ativos" value={d.active_customers} />
         <Stat label="Saem da contagem em 7 dias" value={d.expiring_7d} tone={d.expiring_7d ? "red" : undefined} />
-        {isAdmin(role) && f && (
-          <Stat label="Taxa sobre assinaturas" value={Number(f.fee_percent) === 0 ? "Grátis" : `${String(f.fee_percent).replace(".", ",").replace(/,00$/, "")}%`} />
-        )}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">

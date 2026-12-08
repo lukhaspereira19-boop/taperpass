@@ -2,13 +2,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Ban, CalendarDays, CalendarSync, Clock, Crown, LayoutDashboard, Scissors, Settings, Users, Wallet, type LucideIcon,
+  Ban, BarChart3, CalendarDays, CalendarSync, Clock, Crown, LayoutDashboard, Scissors, Settings, Users, Wallet, type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ICONS: Record<string, LucideIcon> = {
   home: LayoutDashboard, agenda: CalendarDays, blocks: Ban, services: Scissors, barbers: Users, hours: Clock,
-  club: Crown, money: Wallet, google: CalendarSync, settings: Settings,
+  club: Crown, money: Wallet, chart: BarChart3, google: CalendarSync, settings: Settings,
 };
 export type NavGroup = { title: string; items: { href: string; label: string; icon: string; exact?: boolean }[] };
 

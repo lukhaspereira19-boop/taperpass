@@ -75,3 +75,45 @@ export async function removeShopImage(fd: FormData) {
   await supabase.from("barbershops").update(kind === "logo" ? { logo_url: null } : { cover_url: null }).eq("id", shopId);
   revalidatePath(`/painel/${shopId}`, "layout");
 }
+
+const CATEGORIES = ["aluguel", "produtos", "salarios", "contas", "marketing", "equipamentos", "impostos", "outros"];
+
+export async function addExpense(_: ActionState, fd: FormData): Promise<ActionState> {
+  const shopId = String(fd.get("shopId"));
+  const { supabase, role } = await requireMember(shopId);
+  if (!isAdmin(role)) return { error: "Você não tem permissão para isso." };
+  const description = String(fd.get("description") ?? "").trim().slice(0, 80);
+  const category = String(fd.get("category") ?? "outros");
+  const amount = parseBRL(fd.get("amount"));
+  const recurrence = fd.get("recurrence") === "once" ? "once" : "monthly";
+  const date = String(fd.get("date") ?? "");
+  if (!description) return { error: "Descreva a despesa." };
+  if (!CATEGORIES.includes(category)) return { error: "Categoria inválida." };
+  if (!amount) return { error: "Informe o valor." };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: "Informe a data." };
+  const { error } = await supabase.from("shop_expenses").insert({
+    barbershop_id: shopId, description, category, amount_cents: amount, recurrence,
+    starts_on: recurrence === "monthly" ? `${date.slice(0, 7)}-01` : date,
+  });
+  if (error) return { error: dbError(error) };
+  revalidatePath(`/painel/${shopId}`, "layout");
+  return { ok: true, message: "Despesa cadastrada." };
+}
+
+/** Despesa fixa: encerra no mês anterior (mantém o histórico). Despesa única: apaga. */
+export async function endExpense(fd: FormData) {
+  const shopId = String(fd.get("shopId"));
+  const id = String(fd.get("id"));
+  const { supabase, role, shop } = await requireMember(shopId);
+  if (!isAdmin(role)) return;
+  const { data: e } = await supabase.from("shop_expenses").select("recurrence, starts_on").eq("id", id).eq("barbershop_id", shopId).maybeSingle();
+  if (!e) return;
+  const thisMonth = new Date().toLocaleDateString("en-CA", { timeZone: shop.timezone }).slice(0, 7) + "-01";
+  if (e.recurrence === "once" || e.starts_on >= thisMonth) {
+    await supabase.from("shop_expenses").delete().eq("id", id);
+  } else {
+    const d = new Date(`${thisMonth}T12:00:00Z`); d.setUTCDate(0);
+    await supabase.from("shop_expenses").update({ ends_on: d.toISOString().slice(0, 10) }).eq("id", id);
+  }
+  revalidatePath(`/painel/${shopId}`, "layout");
+}
