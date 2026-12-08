@@ -8,7 +8,7 @@ const display = Rye({ subsets: ["latin"], weight: "400", variable: "--font-displ
 const condensed = Oswald({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-condensed", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "TaperPass · Agendamento e assinatura para barbearias", template: "%s · TaperPass" },
+  title: { default: "TaperPass · Gestão e assinaturas para barbearias", template: "%s · TaperPass" },
   description: "Agende seu corte e assine o clube da sua barbearia.",
   applicationName: "TaperPass",
   appleWebApp: { capable: true, title: "TaperPass", statusBarStyle: "black-translucent" },

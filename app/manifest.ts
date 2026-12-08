@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "TaperPass · Agendamento e assinatura",
+    name: "TaperPass · Gestão e assinaturas",
     short_name: "TaperPass",
     description: "Agendamento e clube de assinaturas para barbearias",
     start_url: "/",
