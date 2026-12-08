@@ -11,7 +11,7 @@ export function PageTitle({ children, action }: { children: React.ReactNode; act
 
 export function Panel({ title, children, className }: { title?: string; children: React.ReactNode; className?: string }) {
   return (
-    <section className={cn("space-y-3 rounded-xl border-2 p-4", className)}>
+    <section className={cn("space-y-3 rounded-xl border-2 bg-background p-4", className)}>
       {title && (
         <h2 className="flex items-center gap-2 font-condensed font-bold uppercase tracking-wider">
           <span className="text-brand-red">★</span>{title}
@@ -24,7 +24,7 @@ export function Panel({ title, children, className }: { title?: string; children
 
 export function Stat({ label, value, tone }: { label: string; value: React.ReactNode; tone?: "blue" | "red" }) {
   return (
-    <div className="rounded-xl border-2 p-3">
+    <div className="rounded-xl border-2 bg-background p-3">
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className={cn("text-2xl font-bold", tone === "blue" && "text-brand-blue dark:text-white", tone === "red" && "text-brand-red")}>{value}</p>
     </div>
