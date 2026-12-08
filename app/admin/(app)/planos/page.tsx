@@ -4,7 +4,7 @@ import { PlatformSettingsForm, TiersForm, type Settings, type Tier } from "@/com
 import { PLAN_LABEL, pct, type AdminOverview } from "@/lib/admin";
 import { brl } from "@/lib/panel";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminSessionClient as createClient } from "@/lib/supabase/server";
 
 export default async function PlansPage() {
   const db = createAdminClient();

@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import type { ActionState } from "@/components/dashboard/action-form";
 import { findAdminByUsername } from "@/lib/admin-auth";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminSessionClient as createClient } from "@/lib/supabase/server";
 
 const GENERIC = "Usuário ou senha inválidos.";
 

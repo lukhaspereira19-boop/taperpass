@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import type { ActionState } from "@/components/dashboard/action-form";
 import { dbError, isAdmin, parseBRL, requireMember } from "@/lib/panel";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
+import { createPanelClient } from "@/lib/supabase/server";
 
 const int = (fd: FormData, k: string) => Number.parseInt(String(fd.get(k) ?? ""), 10);
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim() || null;
@@ -14,7 +14,7 @@ export async function saveSettings(_: ActionState, fd: FormData): Promise<Action
   const depositValue = depositType === "fixed" ? parseBRL(fd.get("deposit_value")) : int(fd, "deposit_value");
   if (depositValue === null || Number.isNaN(depositValue)) return { error: "Valor do sinal inválido." };
 
-  const { error } = await createClient().from("barbershops").update({
+  const { error } = await createPanelClient().from("barbershops").update({
     name: str(fd, "name") ?? undefined,
     description: str(fd, "description"),
     phone: str(fd, "phone"),

@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import type { ActionState } from "@/components/dashboard/action-form";
 import { dbError, parseBRL } from "@/lib/panel";
-import { createClient } from "@/lib/supabase/server";
+import { createPanelClient } from "@/lib/supabase/server";
 
 function read(fd: FormData) {
   const name = String(fd.get("name") ?? "").trim();
@@ -20,7 +20,7 @@ export async function saveService(_: ActionState, fd: FormData): Promise<ActionS
   const r = read(fd);
   if ("error" in r) return { error: r.error };
 
-  const supabase = createClient();
+  const supabase = createPanelClient();
   const { error } = id
     ? await supabase.from("services").update({ ...r.values, is_active: fd.get("is_active") === "on" }).eq("id", id).eq("barbershop_id", shopId)
     : await supabase.from("services").insert({ ...r.values, barbershop_id: shopId });

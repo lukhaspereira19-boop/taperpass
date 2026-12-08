@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import type { ActionState } from "@/components/dashboard/action-form";
 import { dbError, parseBRL } from "@/lib/panel";
-import { createClient } from "@/lib/supabase/server";
+import { createPanelClient } from "@/lib/supabase/server";
 
 export async function savePlan(_: ActionState, fd: FormData): Promise<ActionState> {
   const shopId = String(fd.get("shopId"));
@@ -17,7 +17,7 @@ export async function savePlan(_: ActionState, fd: FormData): Promise<ActionStat
   if (uses !== null && (!Number.isInteger(uses) || uses < 1)) return { error: "Usos por mês: número inteiro ou vazio (ilimitado)." };
   if (!serviceIds.length) return { error: "Escolha ao menos um serviço coberto." };
 
-  const supabase = createClient();
+  const supabase = createPanelClient();
   const values = { name, price_cents: price, uses_per_cycle: uses, description: String(fd.get("description") ?? "").trim() || null };
   const { data, error } = id
     ? await supabase.from("subscription_plans").update({ ...values, is_active: fd.get("is_active") === "on" }).eq("id", id).select("id").single()

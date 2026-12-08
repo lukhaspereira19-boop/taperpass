@@ -4,7 +4,7 @@ import { Bell, LogOut } from "lucide-react";
 import { pendingSignups } from "@/lib/approvals";
 import { Emblem, PoleStripe } from "@/components/brand/logo";
 import { AdminNav } from "@/components/admin/admin-nav";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminSessionClient as createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +30,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   );
 
   const signOut = (
-    <form action="/auth/signout" method="post">
+    <form action="/admin/sair" method="post">
       <button className="flex items-center gap-2 text-xs text-white/70 hover:text-white">
         <LogOut className="h-4 w-4" aria-hidden /> Sair
       </button>

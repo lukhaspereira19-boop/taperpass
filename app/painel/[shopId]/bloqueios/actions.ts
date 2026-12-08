@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import type { ActionState } from "@/components/dashboard/action-form";
 import { dbError } from "@/lib/panel";
-import { createClient } from "@/lib/supabase/server";
+import { createPanelClient } from "@/lib/supabase/server";
 import { addDays, zonedToUtc } from "@/lib/tz";
 
 export async function createBlock(_: ActionState, fd: FormData): Promise<ActionState> {
@@ -20,7 +20,7 @@ export async function createBlock(_: ActionState, fd: FormData): Promise<ActionS
   const endsAt = endTime ? zonedToUtc(endDate, endTime, tz) : zonedToUtc(addDays(endDate, 1), "00:00", tz);
   if (endsAt <= startsAt) return { error: "O fim precisa ser depois do início." };
 
-  const supabase = createClient();
+  const supabase = createPanelClient();
   // Avisa (não impede) se já houver clientes marcados no período
   const { count } = await supabase.from("appointments").select("id", { count: "exact", head: true })
     .eq("barber_id", barberId).in("status", ["pending_payment", "confirmed"])
@@ -39,7 +39,7 @@ export async function createBlock(_: ActionState, fd: FormData): Promise<ActionS
 }
 
 export async function deleteBlock(shopId: string, id: string) {
-  const { error } = await createClient().from("schedule_blocks").delete().eq("id", id);
+  const { error } = await createPanelClient().from("schedule_blocks").delete().eq("id", id);
   if (error) return { error: dbError(error) };
   revalidatePath(`/painel/${shopId}/bloqueios`);
   return { ok: true };

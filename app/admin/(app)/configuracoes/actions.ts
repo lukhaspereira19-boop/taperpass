@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import type { ActionState } from "@/components/dashboard/action-form";
 import { currentSuperAdmin } from "@/lib/admin-guard";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminSessionClient as createClient } from "@/lib/supabase/server";
 
 const ADMIN_DOMAIN = "admin.taperpass.app";
 const tempPassword = () => randomBytes(12).toString("base64url").slice(0, 14);

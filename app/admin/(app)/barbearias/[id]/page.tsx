@@ -4,7 +4,7 @@ import { ActionForm, Field, SelectField, SubmitButton } from "@/components/dashb
 import { Panel, Stat } from "@/components/dashboard/section";
 import { PERIODS, PLAN_HELP, PLAN_LABEL, STATE, pct, periodOf, ratePct, type AdminShopDetail, type PlanMode } from "@/lib/admin";
 import { brl } from "@/lib/panel";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminSessionClient as createClient } from "@/lib/supabase/server";
 import { setMonthlyDiscount, setShopFee, setShopNotes, setShopPlan, setTrialEnd, toggleShopActive } from "../../actions";
 
 const fmt = (d: string | null) => (d ? new Date(d).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }) : "—");

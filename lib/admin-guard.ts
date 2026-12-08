@@ -1,5 +1,5 @@
 import "server-only";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminSessionClient as createClient } from "@/lib/supabase/server";
 
 /** Retorna o usuário logado se for Super Admin; senão null. Use em toda Server Action do /admin. */
 export async function currentSuperAdmin() {

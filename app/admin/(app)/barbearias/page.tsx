@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Panel } from "@/components/dashboard/section";
 import { PERIODS, PLAN_LABEL, STATE, pct, periodOf, ratePct, type AdminOverview, type BillingState, type PlanMode } from "@/lib/admin";
 import { brl } from "@/lib/panel";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminSessionClient as createClient } from "@/lib/supabase/server";
 import { toggleShopActive } from "../actions";
 
 type Search = { dias?: string; plano?: string; estado?: string; q?: string };

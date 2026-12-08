@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import type { ActionState } from "@/components/dashboard/action-form";
 import { findAdminByUsername } from "@/lib/admin-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminSessionClient as createClient } from "@/lib/supabase/server";
 
 const sameSecret = (a: string, b: string) => {
   const x = Buffer.from(a), y = Buffer.from(b);

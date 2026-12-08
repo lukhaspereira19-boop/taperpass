@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Panel, Stat } from "@/components/dashboard/section";
 import { PERIODS, STATE, periodOf, ratePct, type AdminOverview } from "@/lib/admin";
 import { brl } from "@/lib/panel";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminSessionClient as createClient } from "@/lib/supabase/server";
 
 export default async function AdminDashboard({ searchParams }: { searchParams: { dias?: string } }) {
   const days = periodOf(searchParams.dias);

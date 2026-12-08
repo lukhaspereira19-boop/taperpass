@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import type { ActionState } from "@/components/dashboard/action-form";
 import { applyMonthlyFeeToAsaas, applyShopFeeToAsaas, cancelPlatformBillingForExemptShops } from "@/lib/payments/service";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminSessionClient as createClient } from "@/lib/supabase/server";
 
 const MODES = ["auto", "avulso", "clube", "cortesia"] as const;
 const num = (v: FormDataEntryValue | null) => {
