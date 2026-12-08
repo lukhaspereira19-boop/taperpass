@@ -118,3 +118,5 @@ psql "$DB_URL" -f tests/sql/gestao_super_admin.sql
 - Hospedagem: Vercel (plano Hobby), deploy automático a cada push na `main`.
 - Banco: Supabase (plano Free).
 - Cron da Vercel roda 1x por dia (limite do plano Hobby).
+- Super Admin `lpsc` criado direto no banco (SQL editor); 1º acesso em `/admin/primeiro-acesso`.
+- Login Google (donos e clientes) ainda precisa ser configurado no Supabase (Google Cloud OAuth).
