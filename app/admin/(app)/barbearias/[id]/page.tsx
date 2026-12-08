@@ -35,7 +35,7 @@ export default async function AdminShopPage({ params, searchParams }: { params: 
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link href={`/admin?dias=${days}`} className="text-xs text-muted-foreground underline">← Todas as barbearias</Link>
+          <Link href={`/admin/barbearias?dias=${days}`} className="text-xs text-muted-foreground underline">← Todas as barbearias</Link>
           <h1 className="font-condensed text-2xl font-bold uppercase tracking-wider">{shop.name}</h1>
           <p className="text-sm text-muted-foreground">/{shop.slug} · {shop.owner_name ?? "Dono"} · {shop.owner_email} · desde {fmt(shop.created_at)}</p>
           <p className="mt-1 flex flex-wrap gap-2 text-xs">

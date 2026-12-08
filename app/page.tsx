@@ -1,20 +1,11 @@
-import Link from "next/link";
-import { Emblem, PoleStripe } from "@/components/brand/logo";
+import { redirect } from "next/navigation";
+import { LoginScreen } from "@/components/auth/login-card";
+import { createClient } from "@/lib/supabase/server";
 
-export default function Home() {
-  return (
-    <main className="flex min-h-dvh flex-col">
-      <PoleStripe className="h-2" />
-      <div className="mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center gap-6 p-6 text-center">
-        <Emblem size={220} priority />
-        <p className="font-condensed text-sm font-bold uppercase tracking-[0.2em] text-muted-foreground">
-          Gestão <span className="text-brand-red">★</span> Assinaturas
-        </p>
-        <Link href="/painel" className="w-full rounded-md bg-primary px-4 py-3 font-semibold text-primary-foreground">
-          Sou barbearia: abrir o painel
-        </Link>
-      </div>
-      <PoleStripe className="h-2" />
-    </main>
-  );
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const { data: { user } } = await createClient().auth.getUser();
+  if (user) redirect("/painel");
+  return <LoginScreen next="/painel" />;
 }

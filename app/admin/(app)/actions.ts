@@ -11,6 +11,7 @@ const num = (v: FormDataEntryValue | null) => {
 };
 const done = (id: string, message: string): ActionState => {
   revalidatePath("/admin");
+  revalidatePath("/admin/barbearias");
   revalidatePath(`/admin/barbearias/${id}`);
   return { ok: true, message };
 };
@@ -23,6 +24,7 @@ export async function toggleShopActive(fd: FormData) {
   const { error } = await createClient().rpc("admin_set_shop_active", { p_barbershop_id: id, p_active: active });
   if (error) throw new Error("Não foi possível alterar a barbearia.");
   revalidatePath("/admin");
+  revalidatePath("/admin/barbearias");
   revalidatePath(`/admin/barbearias/${id}`);
 }
 
