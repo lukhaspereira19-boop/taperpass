@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
@@ -7,7 +8,8 @@ import { brl, getShopBySlug } from "@/lib/shop";
 export const dynamic = "force-dynamic"; // preços, plano e bloqueio sempre atualizados
 
 export default async function ShopPage({ params }: { params: { slug: string } }) {
-  const shop = (await getShopBySlug(params.slug))!;
+  const shop = await getShopBySlug(params.slug);
+  if (!shop) notFound();
   const supabase = createClient();
   const [{ data: access }, { data: selling }] = await Promise.all([
     supabase.rpc("platform_access", { p_barbershop_id: shop.id }),
