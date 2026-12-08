@@ -13,9 +13,6 @@ export default function Home() {
         <Link href="/painel" className="w-full rounded-md bg-primary px-4 py-3 font-semibold text-primary-foreground">
           Sou barbearia: abrir o painel
         </Link>
-        <Link href="/admin/login" className="text-sm text-muted-foreground underline">
-          Acesso administrativo
-        </Link>
       </div>
       <PoleStripe className="h-2" />
     </main>
