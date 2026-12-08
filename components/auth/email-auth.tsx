@@ -29,7 +29,8 @@ export function EmailAuth({ next }: { next: string }) {
           <Field label="E-mail" name="email" type="email" autoComplete="email" autoCapitalize="none" required />
           <Field label="Senha" name="password" type="password" minLength={8} autoComplete="new-password" required hint="Mínimo de 8 caracteres" />
           <Field label="Repita a senha" name="confirm" type="password" minLength={8} autoComplete="new-password" required />
-          <SubmitButton className="h-11 w-full" pendingText="Criando...">Criar conta</SubmitButton>
+          <p className="text-xs text-muted-foreground">Contas criadas com e-mail passam por aprovação antes do primeiro acesso.</p>
+          <SubmitButton className="h-11 w-full" pendingText="Enviando...">Criar conta</SubmitButton>
         </ActionForm>
       )}
     </div>

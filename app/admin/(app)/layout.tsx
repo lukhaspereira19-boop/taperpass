@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
-import { LogOut } from "lucide-react";
+import Link from "next/link";
+import { Bell, LogOut } from "lucide-react";
+import { pendingSignups } from "@/lib/approvals";
 import { Emblem, PoleStripe } from "@/components/brand/logo";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { createClient } from "@/lib/supabase/server";
@@ -13,6 +15,19 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!user) redirect("/admin/login");
   const { data: me } = await supabase.from("profiles").select("is_platform_admin, username, full_name").eq("id", user.id).maybeSingle();
   if (!me?.is_platform_admin) redirect("/admin/login");
+
+  const pending = (await pendingSignups()).length;
+  const bell = (
+    <Link href="/admin/aprovacoes" aria-label={`Aprovações pendentes: ${pending}`} title="Aprovações de contas"
+      className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-white/80 hover:bg-white/10 hover:text-white">
+      <Bell className="h-5 w-5" aria-hidden />
+      {pending > 0 && (
+        <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-red px-1 text-[11px] font-bold text-white">
+          {pending > 99 ? "99+" : pending}
+        </span>
+      )}
+    </Link>
+  );
 
   const signOut = (
     <form action="/auth/signout" method="post">
@@ -29,6 +44,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <div className="flex items-center gap-3 px-5 py-5">
           <Emblem size={44} className="rounded-full bg-white" />
           <span className="font-condensed text-xl font-bold uppercase tracking-wider">TaperPass</span>
+          <div className="ml-auto">{bell}</div>
         </div>
         <PoleStripe />
         <div className="flex-1 overflow-y-auto px-3 py-4"><AdminNav variant="side" /></div>
@@ -44,7 +60,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <div className="flex items-center gap-3 px-4 py-3">
           <Emblem size={32} className="rounded-full bg-white" />
           <span className="font-condensed text-lg font-bold uppercase tracking-wider">TaperPass</span>
-          <div className="ml-auto">{signOut}</div>
+          <div className="ml-auto flex items-center gap-2">{bell}{signOut}</div>
         </div>
         <div className="px-2 pb-2"><AdminNav variant="top" /></div>
         <PoleStripe />
